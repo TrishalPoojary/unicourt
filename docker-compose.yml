@@ -1,0 +1,124 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: Trishal@1997
+      MYSQL_DATABASE: testDB
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pTrishal@1997"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  nest-app:
+    build:
+      context: ./nest-app
+      dockerfile: Dockerfile
+    container_name: nest-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: Trishal@1997
+      DB_DATABASE: testDB
+      JWT_SECRET: your-secret-key-here-change-in-production
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health', (res) => process.exit(res.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 3s
+      start_period: 40s
+      retries: 3
+    networks:
+      - app-network
+
+  angular-app:
+    build:
+      context: ./angular-app
+      dockerfile: Dockerfile
+    container_name: angular-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      nest-app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    networks:
+      - app-network
+
+  nest-app-dev:
+    image: node:20-alpine
+    container_name: nest-backend-dev
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "if [ ! -d node_modules ] || [ -z \"$(ls -A node_modules 2>/dev/null)\" ]; then npm ci; fi && npm run start:dev"
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: Trishal@1997
+      DB_DATABASE: testDB
+      JWT_SECRET: your-secret-key-here-change-in-production
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./nest-app:/app
+      - nest_node_modules:/app/node_modules
+    depends_on:
+      mysql:
+        condition: service_healthy
+    profiles:
+      - dev
+    networks:
+      - app-network
+
+  angular-app-dev:
+    image: node:20-alpine
+    container_name: angular-frontend-dev
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "if [ ! -d node_modules ] || [ -z \"$(ls -A node_modules 2>/dev/null)\" ]; then npm ci; fi && npm run ng -- serve --host 0.0.0.0 --port 4200 --proxy-config proxy.docker.conf.json"
+    ports:
+      - "4200:4200"
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./angular-app:/app
+      - angular_node_modules:/app/node_modules
+    depends_on:
+      nest-app-dev:
+        condition: service_started
+    profiles:
+      - dev
+    networks:
+      - app-network
+
+volumes:
+  mysql_data:
+  nest_node_modules:
+  angular_node_modules:
+
+networks:
+  app-network:
+    driver: bridge

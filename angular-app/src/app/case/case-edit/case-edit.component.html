@@ -1,0 +1,117 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h3>Edit Case</h3>
+        </div>
+        <div class="card-body">
+          <div *ngIf="isLoading" class="text-center">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <div *ngIf="!isLoading">
+            <div *ngIf="successMessage" class="alert alert-success">
+              {{ successMessage }}
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger">
+              {{ errorMessage }}
+            </div>
+
+            <form [formGroup]="caseForm" (ngSubmit)="onSubmit()">
+              <div class="mb-3">
+                <label for="title" class="form-label"
+                  >Title <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="title"
+                  formControlName="title"
+                  [class.is-invalid]="title?.invalid && title?.touched"
+                />
+                <div class="invalid-feedback" *ngIf="title?.invalid && title?.touched">
+                  <div *ngIf="title?.errors?.['required']">Title is required</div>
+                  <div *ngIf="title?.errors?.['minlength']">
+                    Title must be at least 3 characters
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="description" class="form-label"
+                  >Description <span class="text-danger">*</span></label
+                >
+                <textarea
+                  class="form-control"
+                  id="description"
+                  formControlName="description"
+                  rows="5"
+                  [class.is-invalid]="description?.invalid && description?.touched"
+                ></textarea>
+                <div class="invalid-feedback" *ngIf="description?.invalid && description?.touched">
+                  <div *ngIf="description?.errors?.['required']">Description is required</div>
+                  <div *ngIf="description?.errors?.['minlength']">
+                    Description must be at least 10 characters
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="status" class="form-label"
+                    >Status <span class="text-danger">*</span></label
+                  >
+                  <select
+                    class="form-select"
+                    id="status"
+                    formControlName="status"
+                    [class.is-invalid]="status?.invalid && status?.touched"
+                  >
+                    <option *ngFor="let statusOption of statusOptions" [value]="statusOption">
+                      {{ statusOption }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label for="priority" class="form-label"
+                    >Priority <span class="text-danger">*</span></label
+                  >
+                  <select
+                    class="form-select"
+                    id="priority"
+                    formControlName="priority"
+                    [class.is-invalid]="priority?.invalid && priority?.touched"
+                  >
+                    <option *ngFor="let priorityOption of priorityOptions" [value]="priorityOption">
+                      {{ priorityOption }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="onCancel()"
+                  [disabled]="isSubmitting"
+                >
+                  Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                  <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ isSubmitting ? 'Updating...' : 'Update Case' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

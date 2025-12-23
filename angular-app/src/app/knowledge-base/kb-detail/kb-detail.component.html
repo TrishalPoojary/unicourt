@@ -1,0 +1,55 @@
+<div class="container mt-4">
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="kb && !isLoading">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>{{ kb.title }}</h2>
+      <button class="btn btn-secondary" (click)="goBack()">Back to List</button>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-md-12">
+            <div class="mb-3">
+              <span class="badge bg-secondary me-1" *ngFor="let tag of kb.tags">{{ tag }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-12">
+            <h5>Content</h5>
+            <div class="kb-content">
+              {{ kb.content }}
+            </div>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Article ID:</strong> {{ kb.id }}</p>
+            <p>
+              <strong>Created By:</strong> {{ kb.creator?.firstName }} {{ kb.creator?.lastName }}
+            </p>
+            <p><strong>Email:</strong> {{ kb.creator?.email }}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Created At:</strong> {{ kb.createdAt | date : 'medium' }}</p>
+            <p><strong>Updated At:</strong> {{ kb.updatedAt | date : 'medium' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
